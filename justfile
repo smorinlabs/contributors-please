@@ -122,7 +122,7 @@ ci-local *args:
             exit 1
         fi
     done
-    if [ ! -d node_modules ]; then
+    if [ "$dry_run" -eq 0 ] && [ ! -d node_modules ]; then
         echo "Missing node_modules; run: npm ci" >&2
         exit 1
     fi
