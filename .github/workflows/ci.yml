@@ -18,10 +18,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: npm ci
-      - run: npm test -- test/schemas.test.ts test/engine/config.test.ts
-      - run: npm run schema:codegen
-      - run: git diff --exit-code -- src/types
+      - run: just test-schema
+      - run: just schema-codegen
 
   classifier:
     name: CP-LIB-002 classifier
@@ -32,8 +32,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: npm ci
-      - run: npm test -- test/engine/path-classifier.test.ts
+      - run: just test-classifier
 
   state:
     name: CP-LIB-003 state
@@ -44,8 +45,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: npm ci
-      - run: npm test -- test/engine/state.test.ts test/engine/contributors.test.ts
+      - run: just test-state
 
   rendering:
     name: CP-LIB-004/013/014/015/016 rendering
@@ -56,9 +58,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: npm ci
       - name: Run render tests
-        run: npm test -- test/engine/render.test.ts
+        run: just test-rendering
 
   discovery-identity:
     name: CP-LIB-005 discovery identity
@@ -69,8 +72,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: npm ci
-      - run: npm test -- test/engine/git.test.ts test/engine/identity-join.test.ts test/engine/contributors.test.ts
+      - run: just test-discovery-identity
 
   selection:
     name: CP-LIB-006 selection
@@ -81,8 +85,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: npm ci
-      - run: npm test -- test/engine/contributors.test.ts
+      - run: just test-selection
 
   engine-idempotency:
     name: CP-LIB-007 engine idempotency
@@ -93,8 +98,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: npm ci
-      - run: npm test -- test/engine/contributors.test.ts
+      - run: just test-engine-idempotency
 
   cli:
     name: CP-LIB-008 cli
@@ -105,8 +111,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: npm ci
-      - run: npm test -- test/cli.test.ts
+      - run: just test-cli
 
   github-client:
     name: CP-LIB-009 github client
@@ -117,8 +124,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: npm ci
-      - run: npm test -- test/engine/github.test.ts test/engine/identity-join.test.ts
+      - run: just test-github-client
 
   public-api:
     name: CP-LIB-010 public api
@@ -129,9 +137,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: npm ci
-      - run: npm test -- test/public-api.test.ts test/public-api-snapshot.test.ts
-      - run: npm run test:public-api
+      - run: just test-public-api
 
   package-dist:
     name: CP-LIB-011 package dist
@@ -142,11 +150,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: npm ci
-      - run: npm test -- test/package-metadata.test.ts test/version.test.ts test/publish-workflow.test.ts
-      - run: npm run build
-      - run: npm run check:dist-cli
-      - run: npm run check:pack
+      - run: just test-package-dist
+      - run: just package-dist
       # On release-please PR branches, release-please bumps the version before
       # the sync-dist job rebuilds the version-bearing bundle, so this gate
       # race-fails on the initial run (then passes once sync-dist commits).
@@ -154,7 +161,7 @@ jobs:
       # the publish workflow re-verify it. Skip here to drop the benign red.
       - name: Verify committed dist is in sync
         if: ${{ !startsWith(github.head_ref, 'release-please--') }}
-        run: git diff --exit-code -- dist
+        run: just check-dist-sync
 
   run-result-contract:
     name: CP-LIB-012 run result contract
@@ -165,5 +172,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: npm ci
-      - run: npm test -- test/action-outputs.test.ts test/engine/contributors.test.ts
+      - run: just test-run-result-contract
